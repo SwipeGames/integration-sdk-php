@@ -190,7 +190,7 @@ if (!$result->ok) {
 
 /** @var BetRequest $betRequest */
 $betRequest = $result->body;
-$betRequest->getType();       // 'regular' or 'free'
+$betRequest->getType();       // 'regular', 'free', or 'purchase'
 $betRequest->getSessionId();  // game session ID
 $betRequest->getAmount();     // bet amount
 $betRequest->getTxId();       // transaction ID (idempotency key)

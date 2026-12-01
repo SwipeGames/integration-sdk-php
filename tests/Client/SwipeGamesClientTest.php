@@ -782,6 +782,20 @@ class SwipeGamesClientTest extends TestCase
         $this->assertFalse($result->ok);
     }
 
+    public function testParseAndVerifyBetRequestPurchaseType(): void
+    {
+        $client = new SwipeGamesClient($this->makeIntegrationConfig());
+
+        $body = '{"type":"purchase","sessionID":"sess-1","amount":"10.00","txID":"c27ccade-5a45-4157-a85f-7d023a689ea5","roundID":"b78e42f8-2041-482d-9c4b-f2ca79fc75e3"}';
+        $sig = Signer::sign($body, 'secret-key');
+
+        $result = $client->parseAndVerifyBetRequest($body, $sig);
+
+        $this->assertTrue($result->ok);
+        $this->assertInstanceOf(BetRequest::class, $result->body);
+        $this->assertSame('purchase', $result->body->getType());
+    }
+
     public function testParseAndVerifyWinRequestSuccess(): void
     {
         $client = new SwipeGamesClient($this->makeIntegrationConfig());
