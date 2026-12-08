@@ -810,6 +810,20 @@ class SwipeGamesClientTest extends TestCase
         $this->assertSame('regular', $result->body->getType());
     }
 
+    public function testParseAndVerifyWinRequestWithBonusID(): void
+    {
+        $client = new SwipeGamesClient($this->makeIntegrationConfig());
+
+        $body = '{"type":"regular","sessionID":"sess-1","amount":"0","txID":"c27ccade-5a45-4157-a85f-7d023a689ea5","roundID":"b78e42f8-2041-482d-9c4b-f2ca79fc75e3","bonusID":"chips_500"}';
+        $sig = Signer::sign($body, 'secret-key');
+
+        $result = $client->parseAndVerifyWinRequest($body, $sig);
+
+        $this->assertTrue($result->ok);
+        $this->assertInstanceOf(WinRequest::class, $result->body);
+        $this->assertSame('chips_500', $result->body->getBonusId());
+    }
+
     public function testParseAndVerifyWinRequestBadSignature(): void
     {
         $client = new SwipeGamesClient($this->makeIntegrationConfig());
